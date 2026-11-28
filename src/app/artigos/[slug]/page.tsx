@@ -37,8 +37,14 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const authorInstitutions = authors.map((a) => a.institution).filter(Boolean) as string[]
   const authorOrcids = authors.map((a) => a.orcid).filter(Boolean) as string[]
   const pdfUrl = getPublicFileUrl(article.pdf_url)
-  const pageUrl = `${SITE_URL}/artigos/${article.slug}`
+  const cleanSiteUrl = SITE_URL.replace(/\/+$/, '')
+  const pageUrl = `${cleanSiteUrl}/artigos/${article.slug}`
   const pubDate = formatScholarDate(article.published_at || issue?.published_at)
+  const coverImageUrl = issue?.cover_image_url
+    ? getPublicFileUrl(issue.cover_image_url)
+    : `${cleanSiteUrl}/logo-revista.png`
+  const description = (article.abstract || '').slice(0, 200)
+  const publishedIso = article.published_at || issue?.published_at || undefined
 
   const otherMeta: Record<string, string | number | (string | number)[]> = {
     citation_title: article.title,
@@ -91,8 +97,30 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 
   return {
     title: `${article.title} | ${JOURNAL_INFO.name}`,
-    description: (article.abstract || '').slice(0, 160),
+    description,
     alternates: { canonical: pageUrl },
+    openGraph: {
+      type: 'article',
+      locale: 'pt_BR',
+      url: pageUrl,
+      siteName: JOURNAL_INFO.name,
+      title: article.title,
+      description,
+      publishedTime: publishedIso,
+      authors: authorNames,
+      images: [
+        {
+          url: coverImageUrl,
+          alt: issue?.title || article.title,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: article.title,
+      description,
+      images: [coverImageUrl],
+    },
     other: otherMeta,
   }
 }
