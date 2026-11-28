@@ -40,9 +40,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const cleanSiteUrl = SITE_URL.replace(/\/+$/, '')
   const pageUrl = `${cleanSiteUrl}/artigos/${article.slug}`
   const pubDate = formatScholarDate(article.published_at || issue?.published_at)
-  const coverImageUrl = issue?.cover_image_url
-    ? getPublicFileUrl(issue.cover_image_url)
-    : `${cleanSiteUrl}/logo-revista.png`
+  
+  const articleOgImage = `${cleanSiteUrl}/api/og?title=${encodeURIComponent(article.title)}&section=${encodeURIComponent(article.section || 'Artigos Científicos')}`
   const description = (article.abstract || '').slice(0, 200)
   const publishedIso = article.published_at || issue?.published_at || undefined
 
@@ -110,8 +109,10 @@ export async function generateMetadata({ params }: { params: { slug: string } })
       authors: authorNames,
       images: [
         {
-          url: coverImageUrl,
-          alt: issue?.title || article.title,
+          url: articleOgImage,
+          width: 1200,
+          height: 630,
+          alt: article.title,
         },
       ],
     },
@@ -119,7 +120,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
       card: 'summary_large_image',
       title: article.title,
       description,
-      images: [coverImageUrl],
+      images: [articleOgImage],
     },
     other: otherMeta,
   }
