@@ -44,6 +44,44 @@ const schoolOptionsGlobal = [
 ]
 
 // ============================================================================
+// COMPRESSÃO E CORTE INTELIGENTE DE AVATAR (128x128px ~ 5 KB)
+// ============================================================================
+const compressAvatar = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = (event) => {
+      const img = new Image()
+      img.onload = () => {
+        const canvas = document.createElement('canvas')
+        const size = 128
+        canvas.width = size
+        canvas.height = size
+        const ctx = canvas.getContext('2d')
+        if (!ctx) return reject(new Error('Falha ao processar imagem'))
+
+        const minDim = Math.min(img.width, img.height)
+        const startX = (img.width - minDim) / 2
+        const startY = (img.height - minDim) / 2
+
+        ctx.drawImage(img, startX, startY, minDim, minDim, 0, 0, size, size)
+        resolve(canvas.toDataURL('image/jpeg', 0.7))
+      }
+      img.onerror = () => reject(new Error('Falha ao carregar imagem'))
+      img.src = event.target?.result as string
+    }
+    reader.onerror = () => reject(new Error('Falha ao ler arquivo'))
+    reader.readAsDataURL(file)
+  })
+}
+
+const getUserInitials = (name?: string) => {
+  if (!name) return 'U'
+  const parts = name.trim().split(/\s+/)
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+}
+
+// ============================================================================
 // MODAL DE PARECERISTAS (CHAMADA + INSCRIÇÃO ATÉ 5 EIXOS)
 // ============================================================================
 function PareceristasModal({
@@ -892,7 +930,7 @@ function OfficialDocModal({ data, onClose, getAuthorName, getArticleIssue }: any
           </div>
           <div className="text-center sm:text-right space-y-0.5 text-slate-500">
             <p>Rua Visconde de Inhaúma, 1361, sala 408 — Caruaru/PE</p>
-            <p><span>revistasaberpsicanalitico.com.br • www.asppsicanalise.com.br</span> • <span>revista@asppsicanalise.com.br</span></p>
+            <p><span>revistasaberpsicanalitico.com.br</span> • <span>www.asppsicanalise.com.br</span> • <span>revista@asppsicanalise.com.br</span></p>
           </div>
         </div>
       </div>
@@ -968,7 +1006,7 @@ export default function Home() {
   const [verifyResult, setVerifyResult] = useState<any>(null)
   const [checkingCode, setCheckingCode] = useState(false)
 
-  // Meu Perfil Completo
+  // Meu Perfil Completo (COM FOTO OPCIONAL OTIMIZADA)
   const [showProfileModal, setShowProfileModal] = useState(false)
   const [profileName, setProfileName] = useState('')
   const [profileInst, setProfileInst] = useState('')
@@ -981,6 +1019,8 @@ export default function Home() {
   const [profileKeywords, setProfileKeywords] = useState('')
   const [profileSchools, setProfileSchools] = useState<string[]>([])
   const [profileAxes, setProfileAxes] = useState<string[]>([])
+  const [profileAvatar, setProfileAvatar] = useState<string | null>(null)
+  const [avatarLoading, setAvatarLoading] = useState(false)
   const [savingProfile, setSavingProfile] = useState(false)
 
   // Submissão do Autor
@@ -1294,7 +1334,8 @@ export default function Home() {
           institution: 'Associação Saber Psicanalítico',
           phone: '',
           reviewer_status: 'approved',
-          council_votes: []
+          council_votes: [],
+          avatar_url: null
         }
         await supabase.from('profiles').upsert(fallbackProfile)
         setProfile(fallbackProfile)
@@ -1535,6 +1576,7 @@ export default function Home() {
     setProfileKeywords(profile?.keywords || '')
     setProfileSchools(profile?.theoretical_schools || [])
     setProfileAxes(profile?.thematic_axes || [])
+    setProfileAvatar(profile?.avatar_url || null)
     setShowProfileModal(true)
   }
 
@@ -1555,6 +1597,7 @@ export default function Home() {
         keywords: profileKeywords,
         theoretical_schools: profileSchools,
         thematic_axes: profileAxes,
+        avatar_url: profileAvatar,
       }).eq('id', session.user.id)
       if (error) throw error
       alert('Perfil atualizado com sucesso!')
@@ -2492,7 +2535,7 @@ export default function Home() {
                     <div className="space-y-1.5 text-[11px]">
                       <p><strong>Tipo:</strong> {verifyResult.type}</p>
                       <p><strong>Titular:</strong> {verifyResult.person}</p>
-                      {verifyResult.title && <p><strong>Trabalho:</strong> “{verifyResult.title}”</p>}
+                      {verifyResult.title && <p><strong>Trabalho:</strong> “{verifyResult.title}&rdquo;</p>}
                       <p><strong>Data:</strong> {verifyResult.date}</p>
                       <p><strong>Emissor:</strong> Revista Saber Psicanalítico (ISSN 3086-8416)</p>
                       <p><strong>Responsável:</strong> Dr. Edson Leandro de Almeida (Editor-Chefe)</p>
@@ -2586,9 +2629,24 @@ export default function Home() {
                 </div>
               )}
 
-              <span className="text-xs text-slate-700 font-medium">
-                Olá, <strong>{profile?.full_name || 'Usuário'}</strong> <span className="text-indigo-600 font-semibold">({formatRole(profile?.role)})</span>
-              </span>
+              {/* Saudação com Avatar Otimizado */}
+              <div className="flex items-center gap-2">
+                {profile?.avatar_url ? (
+                  <img
+                    src={profile.avatar_url}
+                    alt="Foto de perfil"
+                    className="w-8 h-8 rounded-full object-cover border border-slate-300 shadow-sm flex-shrink-0"
+                  />
+                ) : (
+                  <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center border border-indigo-200 flex-shrink-0">
+                    {getUserInitials(profile?.full_name)}
+                  </div>
+                )}
+                <span className="text-xs text-slate-700 font-medium">
+                  Olá, <strong>{profile?.full_name || 'Usuário'}</strong> <span className="text-indigo-600 font-semibold">({formatRole(profile?.role)})</span>
+                </span>
+              </div>
+
               <button type="button" onClick={handleOpenProfileModal} className="px-2.5 py-1.5 text-xs text-slate-700 hover:bg-slate-100 border rounded-lg font-medium flex items-center gap-1.5"><Edit3 className="w-3.5 h-3.5 text-indigo-600" /><span>Meu Perfil</span></button>
               <button type="button" onClick={() => supabase.auth.signOut()} className="px-2.5 py-1.5 text-xs text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-lg font-medium flex items-center gap-1"><LogOut className="w-3.5 h-3.5" />Sair</button>
             </div>
@@ -3583,7 +3641,7 @@ export default function Home() {
                 Rua Visconde Inhaúma, 1361
               </a>, sala 408 — Caruaru/PE
             </p>
-            <p><span>revistasaberpsicanalitico.com.br • www.asppsicanalise.com.br</span> • <span>revista@asppsicanalise.com.br</span></p>
+            <p><span>revistasaberpsicanalitico.com.br</span> • <span>www.asppsicanalise.com.br</span> • <span>revista@asppsicanalise.com.br</span></p>
           </div>
         </div>
       </footer>
@@ -3647,7 +3705,7 @@ export default function Home() {
         </div>
       )}
 
-      {/* MODAL: MEU PERFIL COMPLETO COM EIXOS (ATÉ 5) E ESCOLAS */}
+      {/* MODAL: MEU PERFIL COMPLETO (COM FOTO OPCIONAL OTIMIZADA PARA ~5 KB) */}
       {showProfileModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-[95] overflow-y-auto">
           <div className="bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl border space-y-4 max-h-[92vh] overflow-y-auto my-6">
@@ -3660,6 +3718,60 @@ export default function Home() {
             </div>
 
             <form onSubmit={handleSaveProfile} className="space-y-4 text-xs">
+              {/* UPLOAD INTELIGENTE DE FOTO DE PERFIL */}
+              <div className="p-3.5 bg-slate-50 border rounded-xl flex items-center gap-4">
+                {profileAvatar ? (
+                  <img
+                    src={profileAvatar}
+                    alt="Foto de perfil"
+                    className="w-16 h-16 rounded-full object-cover border-2 border-indigo-200 shadow-sm flex-shrink-0"
+                  />
+                ) : (
+                  <div className="w-16 h-16 rounded-full bg-indigo-100 text-indigo-800 font-bold text-sm flex items-center justify-center border-2 border-indigo-200 flex-shrink-0">
+                    {getUserInitials(profileName)}
+                  </div>
+                )}
+                <div className="space-y-1.5 flex-1 text-xs">
+                  <span className="block font-bold text-slate-700 text-[11px]">Foto de Perfil (Opcional - Privada)</span>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <label className="px-2.5 py-1 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg font-semibold cursor-pointer text-[11px] shadow-sm">
+                      {avatarLoading ? 'Otimizando imagem...' : 'Escolher foto'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={avatarLoading}
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0]
+                          if (!file) return
+                          setAvatarLoading(true)
+                          try {
+                            const compressed = await compressAvatar(file)
+                            setProfileAvatar(compressed)
+                          } catch (err: any) {
+                            alert('Erro ao processar imagem: ' + err.message)
+                          } finally {
+                            setAvatarLoading(false)
+                          }
+                        }}
+                        className="hidden"
+                      />
+                    </label>
+                    {profileAvatar && (
+                      <button
+                        type="button"
+                        onClick={() => setProfileAvatar(null)}
+                        className="px-2.5 py-1 text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-lg font-semibold text-[11px]"
+                      >
+                        Remover foto
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-[10px] text-slate-500 leading-tight">
+                    A imagem é cortada em quadrado e comprimida automaticamente para ~5 KB no seu navegador. Ela é visível apenas para você na saudação do painel.
+                  </p>
+                </div>
+              </div>
+
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 mb-0.5">Nome Completo *</label>
