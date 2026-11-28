@@ -1,12 +1,75 @@
 import { NextResponse } from 'next/server'
 import nodemailer from 'nodemailer'
+import { createClient } from '@supabase/supabase-js'
+
+const supabaseUrl =
+  process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://xpojuyyyjnmcumcvagfr.supabase.co'
+const supabaseAnonKey =
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_NvKssLRnCk83QFWJlDzm-A_38Vb5aXr'
 
 export async function POST(req: Request) {
   try {
+    // 1. Exige usuário autenticado (token Bearer enviado pelo portal)
+    const authHeader = req.headers.get('authorization') || ''
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : ''
+
+    if (!token) {
+      return NextResponse.json(
+        { error: 'Não autorizado. É necessário estar conectado ao portal.' },
+        { status: 401 }
+      )
+    }
+
+    const userSupabase = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    })
+
+    const { data: userData, error: userError } = await userSupabase.auth.getUser(token)
+    if (userError || !userData?.user) {
+      return NextResponse.json({ error: 'Sessão inválida ou expirada.' }, { status: 401 })
+    }
+
+    const user = userData.user
+    const { data: callerProfile } = await userSupabase
+      .from('profiles')
+      .select('role, email')
+      .eq('id', user.id)
+      .maybeSingle()
+
     const { to, subject, title, message, actionText, actionUrl } = await req.json()
 
-    if (!to) {
+    const recipients: string[] = (Array.isArray(to) ? to : [to])
+      .map((addr) => String(addr || '').trim())
+      .filter(Boolean)
+
+    if (recipients.length === 0) {
       return NextResponse.json({ error: 'Destinatário não informado' }, { status: 400 })
+    }
+
+    // 2. Apenas Editor-Chefe e Editor-Adjunto podem enviar e-mails para terceiros
+    const callerRole = callerProfile?.role || 'author'
+    const isEditor = callerRole === 'editor' || callerRole === 'editor_adjunto'
+
+    if (!isEditor) {
+      const ownEmail = (user.email || callerProfile?.email || '').trim().toLowerCase()
+      const allowedTargets = new Set(
+        [
+          ownEmail,
+          'revistasaberpsicanalitico@gmail.com',
+          'revista@asppsicanalise.com.br',
+        ].filter(Boolean)
+      )
+
+      const hasForbiddenTarget = recipients.some(
+        (addr) => !allowedTargets.has(addr.toLowerCase())
+      )
+
+      if (hasForbiddenTarget) {
+        return NextResponse.json(
+          { error: 'Apenas a Editoria pode enviar comunicados para terceiros.' },
+          { status: 403 }
+        )
+      }
     }
 
     const resendApiKey = process.env.RESEND_API_KEY || ''
@@ -54,7 +117,7 @@ export async function POST(req: Request) {
               <p style="margin: 0; font-weight: 600; color: #334155;">Associação Saber Psicanalítico (ASP) — Entidade Mantenedora</p>
               <p style="margin: 4px 0 0;">CNPJ: 44.966.907/0001-85 • Rua Visconde de Inhaúma, 1361, sala 408 — Caruaru/PE</p>
               <p style="margin: 4px 0 0;">Revista: <a href="https://revistasaberpsicanalitico.com.br" style="color: #4f46e5; text-decoration: none;">revistasaberpsicanalitico.com.br</a> • Mantenedora: <a href="https://www.asppsicanalise.com.br" style="color: #4f46e5; text-decoration: none;">www.asppsicanalise.com.br</a></p>
-<p style="margin: 4px 0 0;">Contato: ${officialEmail}</p>
+              <p style="margin: 4px 0 0;">Contato: ${officialEmail}</p>
             </div>
           </div>
         </body>
@@ -70,7 +133,7 @@ export async function POST(req: Request) {
         },
         body: JSON.stringify({
           from: `Revista Saber Psicanalítico <${officialEmail}>`,
-          to: Array.isArray(to) ? to : [to],
+          to: recipients,
           reply_to: officialEmail,
           subject,
           html: htmlContent,
@@ -100,7 +163,7 @@ export async function POST(req: Request) {
 
     await transporter.sendMail({
       from: `"Revista Saber Psicanalítico" <${gmailUser}>`,
-      to,
+      to: recipients.join(', '),
       subject,
       html: htmlContent,
     })
