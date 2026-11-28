@@ -2,10 +2,8 @@ import { NextResponse } from 'next/server'
 import nodemailer from 'nodemailer'
 import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl =
-  process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://xpojuyyyjnmcumcvagfr.supabase.co'
-const supabaseAnonKey =
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_NvKssLRnCk83QFWJlDzm-A_38Vb5aXr'
+const supabaseUrl = 'https://xpojuyyyjnmcumcvagfr.supabase.co'
+const supabaseAnonKey = 'sb_publishable_NvKssLRnCk83QFWJlDzm-A_38Vb5aXr'
 
 export async function POST(req: Request) {
   try {
@@ -14,6 +12,7 @@ export async function POST(req: Request) {
     const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : ''
 
     if (!token) {
+      console.warn('send-email bloqueado (401): token ausente')
       return NextResponse.json(
         { error: 'Não autorizado. É necessário estar conectado ao portal.' },
         { status: 401 }
@@ -26,6 +25,7 @@ export async function POST(req: Request) {
 
     const { data: userData, error: userError } = await userSupabase.auth.getUser(token)
     if (userError || !userData?.user) {
+      console.warn('send-email bloqueado (401):', userError?.message)
       return NextResponse.json({ error: 'Sessão inválida ou expirada.' }, { status: 401 })
     }
 
@@ -65,6 +65,7 @@ export async function POST(req: Request) {
       )
 
       if (hasForbiddenTarget) {
+        console.warn('send-email bloqueado (403) para role:', callerRole)
         return NextResponse.json(
           { error: 'Apenas a Editoria pode enviar comunicados para terceiros.' },
           { status: 403 }
