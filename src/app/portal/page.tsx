@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import IndicadoresCapesTab from '@/components/IndicadoresCapesTab'
 import CompositorFasciculoTab from '@/components/CompositorFasciculoTab'
+import { authorizedEmailFetch } from '@/lib/portalEmail'
 
 const formatRole = (role: string) => {
   switch (role) {
@@ -217,7 +218,7 @@ function PareceristasModal({
       if (profileError) throw profileError
 
       try {
-        await fetch('/api/send-email', {
+        await authorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailFetch('/api/send-email', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -230,7 +231,7 @@ function PareceristasModal({
           })
         })
 
-        await fetch('/api/send-email', {
+        await authorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailFetch('/api/send-email', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1210,7 +1211,7 @@ export default function Home() {
 
   const sendEmailNotification = async (payload: any) => {
     try {
-      const res = await fetch('/api/send-email', {
+      const res = await authorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailFetch('/api/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
