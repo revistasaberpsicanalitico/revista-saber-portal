@@ -218,7 +218,7 @@ function PareceristasModal({
       if (profileError) throw profileError
 
       try {
-        await authorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailFetch('/api/send-email', {
+        await authorizedEmailFetch('/api/send-email', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -231,7 +231,7 @@ function PareceristasModal({
           })
         })
 
-        await authorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailFetch('/api/send-email', {
+        await authorizedEmailFetch('/api/send-email', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1211,7 +1211,7 @@ export default function Home() {
 
   const sendEmailNotification = async (payload: any) => {
     try {
-      const res = await authorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailauthorizedEmailFetch('/api/send-email', {
+      const res = await authorizedEmailFetch('/api/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
