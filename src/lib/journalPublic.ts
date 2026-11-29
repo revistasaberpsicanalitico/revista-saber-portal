@@ -42,6 +42,15 @@ export function formatAuthorAbnt(fullName: string): string {
   return `${last.toUpperCase()}, ${rest}`
 }
 
+function getAbntCurrentDate(): string {
+  const meses = ['jan.', 'fev.', 'mar.', 'abr.', 'maio', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.']
+  const now = new Date()
+  const dia = now.getDate()
+  const mes = meses[now.getMonth()]
+  const ano = now.getFullYear()
+  return `${dia} ${mes} ${ano}`
+}
+
 export function formatAbntCitation(article: any, issue: any): { plain: string; html: string } {
   const authors: PublicAuthor[] = Array.isArray(article?.authors_json)
     ? article.authors_json
@@ -68,11 +77,19 @@ export function formatAbntCitation(article: any, issue: any): { plain: string; h
   
   const cleanTitle = (article?.title || '').trim().replace(/\.$/, '')
   const linkUrl = `${SITE_URL}/artigos/${article?.slug}`
-  const doiStr = article?.doi ? ` https://doi.org/${article.doi.replace(/^https?:\/\/doi\.org\//, '')}.` : ` Disponível em: ${linkUrl}.`
 
-  // Padrão ABNT NBR 6023 (Sem ISSN no meio, Título da Revista em Negrito)
-  const plain = `${authorsStr}. ${cleanTitle}. ${JOURNAL_INFO.name}, Caruaru${vol}${num}${pages}, ${year}.${doiStr}`
-  const html = `${authorsStr}. ${cleanTitle}. <strong>${JOURNAL_INFO.name}</strong>, Caruaru${vol}${num}${pages}, ${year}.${doiStr}`
+  let locatorPart = ''
+  if (article?.doi) {
+    const cleanDoi = article.doi.replace(/^https?:\/\/doi\.org\//, '')
+    locatorPart = ` https://doi.org/${cleanDoi}.`
+  } else {
+    const accessDate = getAbntCurrentDate()
+    locatorPart = ` Disponível em: ${linkUrl}. Acesso em: ${accessDate}.`
+  }
+
+  // Padrão ABNT NBR 6023 atualizado
+  const plain = `${authorsStr}. ${cleanTitle}. ${JOURNAL_INFO.name}, Caruaru${vol}${num}${pages}, ${year}.${locatorPart}`
+  const html = `${authorsStr}. ${cleanTitle}. <strong>${JOURNAL_INFO.name}</strong>, Caruaru${vol}${num}${pages}, ${year}.${locatorPart}`
 
   return { plain, html }
 }
