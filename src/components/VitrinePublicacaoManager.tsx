@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase'
 import { slugify, getPublicFileUrl, PublicAuthor, SECTION_ORDER } from '@/lib/journalPublic'
 import {
   Globe, Plus, Edit3, Trash2, Upload, ExternalLink, CheckCircle2,
-  BookOpen, FileText, ChevronDown, ChevronUp, X, Sparkles, Download
+  BookOpen, FileText, ChevronDown, ChevronUp, X, Sparkles, Download, Eye
 } from 'lucide-react'
 
 interface VitrinePublicacaoManagerProps {
@@ -593,7 +593,7 @@ export default function VitrinePublicacaoManager({
                     2. Artigos Publicados em: <span className="text-indigo-700">{selectedIssueObj.title}</span>
                   </h4>
                   <p className="text-xs text-slate-500">
-                    Cada artigo aqui ganha URL exclusiva, citação ABNT e meta tags para o Google Acadêmico.
+                    Estatísticas internas de acesso e downloads dos artigos publicados.
                   </p>
                 </div>
                 <button
@@ -618,7 +618,7 @@ export default function VitrinePublicacaoManager({
                         key={art.id}
                         className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col md:flex-row md:items-center justify-between gap-3"
                       >
-                        <div className="space-y-1 flex-1">
+                        <div className="space-y-1.5 flex-1">
                           <div className="flex items-center gap-2 flex-wrap text-[11px]">
                             <span className="font-bold text-slate-700">#{art.display_order}</span>
                             <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-100 font-semibold">
@@ -629,13 +629,13 @@ export default function VitrinePublicacaoManager({
                                 p. {art.page_start}{art.page_end ? `-${art.page_end}` : ''}
                               </span>
                             )}
-                            {art.pdf_url ? (
-                              <span className="text-emerald-700 font-semibold inline-flex items-center gap-0.5">
-                                <CheckCircle2 className="w-3 h-3" /> PDF individual OK
-                              </span>
-                            ) : (
-                              <span className="text-amber-700 font-semibold">Sem PDF individual</span>
-                            )}
+                            {/* MÉTRICAS INTERNAS DE ACESSOS E DOWNLOADS */}
+                            <span className="bg-slate-200/80 text-slate-700 px-2.5 py-0.5 rounded-full font-bold inline-flex items-center gap-1" title="Visualizações da página do artigo">
+                              <Eye className="w-3 h-3 text-indigo-600" /> {art.views_count || 0} acessos
+                            </span>
+                            <span className="bg-slate-200/80 text-slate-700 px-2.5 py-0.5 rounded-full font-bold inline-flex items-center gap-1" title="Downloads do PDF individual">
+                              <Download className="w-3 h-3 text-emerald-600" /> {art.downloads_count || 0} downloads
+                            </span>
                           </div>
                           <p className="text-sm font-bold text-slate-900">{art.title}</p>
                           <p className="text-xs text-slate-600">{authors.map((a) => a.name).join(' • ')}</p>
