@@ -47,7 +47,7 @@ function toAbntSentenceCase(raw: string): string {
   if (!clean) return ''
 
   // Se já tiver letras minúsculas, preserva a grafia original garantindo apenas a 1ª maiúscula
-  const hasLowercase = /[a-záéíóúâêôãõçàü]/u.test(clean)
+  const hasLowercase = /[a-záéíóúâêôãõçàü]/.test(clean)
   if (hasLowercase) {
     return clean.charAt(0).toUpperCase() + clean.slice(1)
   }
