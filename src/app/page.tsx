@@ -109,7 +109,7 @@ export default async function HomePage() {
           {/* Card lateral institucional */}
           <div className="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-6 space-y-4">
             <div className="flex items-center gap-4 border-b border-white/10 pb-4">
-              <div className="bg-white px-3 py-1 rounded-xl shadow overflow-hidden">
+              <div className="bg-white p-2.5 rounded-xl shadow overflow-hidden">
                 <img
                   src="/logo-revista.png"
                   alt={JOURNAL_INFO.name}
@@ -273,7 +273,8 @@ export default async function HomePage() {
                 <div className="divide-y divide-slate-100">
                   {featuredArticles.map((art) => {
                     const authors: PublicAuthor[] = Array.isArray(art.authors_json) ? art.authors_json : []
-                    const pdfUrl = getPublicFileUrl(art.pdf_url)
+                    const hasPdf = Boolean(art.pdf_url)
+                    const downloadUrl = hasPdf ? `/api/download?id=${art.id}` : ''
 
                     return (
                       <article key={art.id} className="py-3 first:pt-0 last:pb-0 flex items-start justify-between gap-3">
@@ -299,9 +300,9 @@ export default async function HomePage() {
                           >
                             <FileText className="w-3 h-3 text-indigo-600" /> Ler
                           </Link>
-                          {pdfUrl && (
+                          {hasPdf && (
                             <a
-                              href={pdfUrl}
+                              href={downloadUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="px-2.5 py-1 text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded-lg inline-flex items-center gap-1"
