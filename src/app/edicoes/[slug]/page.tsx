@@ -65,16 +65,16 @@ export default async function IssueDetailPage({ params }: { params: { slug: stri
           href="/edicoes"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 hover:underline"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Voltar para todas as edições
+          <ArrowLeft className="w-3.5 h-3.5" /> Voltar para edições anteriores
         </Link>
 
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 grid md:grid-cols-[220px_1fr] gap-6">
-          <div className="bg-slate-100 rounded-xl border border-slate-200 overflow-hidden min-h-[240px] flex items-center justify-center">
+          <div className="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden aspect-[3/4] flex items-center justify-center p-1.5">
             {issue.cover_image_url ? (
               <img
                 src={getPublicFileUrl(issue.cover_image_url)}
                 alt={issue.title}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain rounded-lg"
               />
             ) : (
               <div className="text-center p-4 space-y-1">
@@ -143,7 +143,8 @@ export default async function IssueDetailPage({ params }: { params: { slug: stri
                     const authors: PublicAuthor[] = Array.isArray(art.authors_json)
                       ? art.authors_json
                       : []
-                    const pdfUrl = getPublicFileUrl(art.pdf_url)
+                    const hasPdf = Boolean(art.pdf_url)
+                    const downloadUrl = hasPdf ? `/api/download?id=${art.id}` : ''
 
                     return (
                       <article
@@ -181,9 +182,9 @@ export default async function IssueDetailPage({ params }: { params: { slug: stri
                           >
                             <FileText className="w-3.5 h-3.5 text-indigo-600" /> Página do Artigo
                           </Link>
-                          {pdfUrl && (
+                          {hasPdf && (
                             <a
-                              href={pdfUrl}
+                              href={downloadUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="px-3.5 py-2 text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-lg inline-flex items-center gap-1.5"
