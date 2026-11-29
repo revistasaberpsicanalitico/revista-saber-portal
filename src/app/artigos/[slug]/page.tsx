@@ -136,9 +136,13 @@ export default async function ArtigoDetailPage({ params }: { params: { slug: str
 
   if (!article) notFound()
 
+  // Incrementa visualização silenciosamente em segundo plano
+  supabase.rpc('increment_article_view', { row_id: article.id }).then(() => {})
+
   const issue = article.issue as any
   const authors: PublicAuthor[] = Array.isArray(article.authors_json) ? article.authors_json : []
-  const pdfUrl = getPublicFileUrl(article.pdf_url)
+  const hasPdf = Boolean(article.pdf_url)
+  const downloadUrl = hasPdf ? `/api/download?id=${article.id}` : ''
   const fullIssuePdfUrl = getPublicFileUrl(issue?.full_issue_pdf_url)
   const abntCitation = formatAbntCitation(article, issue)
   const isReview = article.section === 'Resenhas'
@@ -264,9 +268,9 @@ export default async function ArtigoDetailPage({ params }: { params: { slug: str
 
           {/* Botões de Download */}
           <div className="flex flex-wrap gap-3 pt-2">
-            {pdfUrl && (
+            {hasPdf && (
               <a
-                href={pdfUrl}
+                href={downloadUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-5 py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold rounded-xl shadow-sm inline-flex items-center gap-2 transition"
