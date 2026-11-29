@@ -14,6 +14,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
     { href: '/', label: 'Início' },
     { href: '/edicao-atual', label: 'Edição Atual' },
     { href: '/edicoes', label: 'Edições Anteriores' },
+    { href: '/indexadores', label: 'Indexadores' },
     { href: '/sobre', label: 'Sobre' },
     { href: '/normas', label: 'Normas' },
     { href: '/politicas', label: 'Políticas' },
@@ -69,7 +70,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
             <img
               src="/logo-revista.png"
               alt={JOURNAL_INFO.name}
-              className="h-14 sm:h-16 md:h-20 w-auto object-contain transition-transform group-hover:scale-[1.02]"
+              className="h-20 sm:h-24 md:h-28 w-auto object-contain -my-3 transition-transform group-hover:scale-[1.02]"
               onError={(e) => {
                 e.currentTarget.style.display = 'none'
               }}
@@ -206,6 +207,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
               <li><Link href="/edicao-atual" className="hover:text-amber-300 transition">Edição Atual</Link></li>
               <li><Link href="/edicoes" className="hover:text-amber-300 transition">Edições Anteriores</Link></li>
               <li><Link href="/busca" className="hover:text-amber-300 transition">Buscar Artigos</Link></li>
+              <li><Link href="/indexadores" className="hover:text-amber-300 transition">Indexadores e Bases</Link></li>
               <li><Link href="/sobre" className="hover:text-amber-300 transition">Apresentação, Expediente e Conselho</Link></li>
               <li><Link href="/normas" className="hover:text-amber-300 transition">Normas para Publicação (ABNT)</Link></li>
               <li><Link href="/politicas" className="hover:text-amber-300 transition">Políticas Editoriais e Ética (COPE)</Link></li>
