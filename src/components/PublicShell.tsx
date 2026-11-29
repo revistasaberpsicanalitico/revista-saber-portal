@@ -14,7 +14,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
     { href: '/', label: 'Início' },
     { href: '/edicao-atual', label: 'Edição Atual' },
     { href: '/edicoes', label: 'Edições Anteriores' },
-    { href: '/indexadores', label: 'Indexadores' },
+    { href: '/indexadores', label: 'Indexação e Bases' },
     { href: '/sobre', label: 'Sobre' },
     { href: '/normas', label: 'Normas' },
     { href: '/politicas', label: 'Políticas' },
