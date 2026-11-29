@@ -162,7 +162,8 @@ export default async function EdicaoAtualPage() {
                     <div className="grid gap-3">
                       {grp.items.map((art) => {
                         const authors: PublicAuthor[] = Array.isArray(art.authors_json) ? art.authors_json : []
-                        const pdfUrl = getPublicFileUrl(art.pdf_url)
+                        const hasPdf = Boolean(art.pdf_url)
+                        const downloadUrl = hasPdf ? `/api/download?id=${art.id}` : ''
 
                         return (
                           <article
@@ -199,9 +200,9 @@ export default async function EdicaoAtualPage() {
                               >
                                 <FileText className="w-3.5 h-3.5 text-indigo-600" /> Resumo e Citação
                               </Link>
-                              {pdfUrl && (
+                              {hasPdf && (
                                 <a
-                                  href={pdfUrl}
+                                  href={downloadUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="px-3.5 py-2 text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-lg inline-flex items-center gap-1.5"
