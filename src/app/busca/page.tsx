@@ -4,7 +4,7 @@ import { Search, FileText, Download } from 'lucide-react'
 import PublicShell from '@/components/PublicShell'
 import { supabase } from '@/lib/supabase'
 import { JOURNAL_INFO } from '@/lib/siteConfig'
-import { getPublicFileUrl, PublicAuthor } from '@/lib/journalPublic'
+import { PublicAuthor } from '@/lib/journalPublic'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -99,7 +99,8 @@ export default async function BuscaPage({
             {results.map((art) => {
               const issue = art.issue as any
               const authors: PublicAuthor[] = Array.isArray(art.authors_json) ? art.authors_json : []
-              const pdfUrl = getPublicFileUrl(art.pdf_url)
+              const hasPdf = Boolean(art.pdf_url)
+              const downloadUrl = hasPdf ? `/api/download?id=${art.id}` : ''
 
               return (
                 <article
@@ -134,9 +135,9 @@ export default async function BuscaPage({
                     >
                       <FileText className="w-3.5 h-3.5 text-indigo-600" /> Ler Resumo
                     </Link>
-                    {pdfUrl && (
+                    {hasPdf && (
                       <a
-                        href={pdfUrl}
+                        href={downloadUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="px-3 py-1.5 text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-lg inline-flex items-center gap-1"
