@@ -42,7 +42,7 @@ export function formatAuthorAbnt(fullName: string): string {
   return `${last.toUpperCase()}, ${rest}`
 }
 
-export function formatAbntCitation(article: any, issue: any): string {
+export function formatAbntCitation(article: any, issue: any): { plain: string; html: string } {
   const authors: PublicAuthor[] = Array.isArray(article?.authors_json)
     ? article.authors_json
     : []
@@ -65,10 +65,16 @@ export function formatAbntCitation(article: any, issue: any): string {
         ? `, p. ${article.page_start}`
         : ''
   const year = issue?.year || new Date(article?.published_at || Date.now()).getFullYear()
-  const doiPart = article?.doi ? ` DOI: ${article.doi}.` : ''
-  const url = `${SITE_URL}/artigos/${article?.slug}`
+  
+  const cleanTitle = (article?.title || '').trim().replace(/\.$/, '')
+  const linkUrl = `${SITE_URL}/artigos/${article?.slug}`
+  const doiStr = article?.doi ? ` https://doi.org/${article.doi.replace(/^https?:\/\/doi\.org\//, '')}.` : ` Disponível em: ${linkUrl}.`
 
-  return `${authorsStr}. ${article?.title}. ${JOURNAL_INFO.name}, Caruaru${vol}${num}${pages}, ${year}. ISSN ${JOURNAL_INFO.issn}.${doiPart} Disponível em: ${url}.`
+  // Padrão ABNT NBR 6023 (Sem ISSN no meio, Título da Revista em Negrito)
+  const plain = `${authorsStr}. ${cleanTitle}. ${JOURNAL_INFO.name}, Caruaru${vol}${num}${pages}, ${year}.${doiStr}`
+  const html = `${authorsStr}. ${cleanTitle}. <strong>${JOURNAL_INFO.name}</strong>, Caruaru${vol}${num}${pages}, ${year}.${doiStr}`
+
+  return { plain, html }
 }
 
 export const SECTION_ORDER = [
