@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, Download, ExternalLink, Calendar, ShieldCheck, BookOpen } from 'lucide-react'
+import { ArrowLeft, Download, ExternalLink, Calendar, ShieldCheck, BookOpen, Eye } from 'lucide-react'
 import PublicShell from '@/components/PublicShell'
 import CopyCitationButton from '@/components/CopyCitationButton'
 import { supabase } from '@/lib/supabase'
@@ -147,6 +147,10 @@ export default async function ArtigoDetailPage({ params }: { params: { slug: str
   const abntCitation = formatAbntCitation(article, issue)
   const isReview = article.section === 'Resenhas'
 
+  const viewsCount = Number(article.views_count || 0)
+  const downloadsCount = Number(article.downloads_count || 0)
+  const showPublicMetrics = viewsCount >= 50 && downloadsCount >= 50
+
   return (
     <PublicShell>
       <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -236,7 +240,7 @@ export default async function ArtigoDetailPage({ params }: { params: { slug: str
             ))}
           </div>
 
-          {/* Datas Editoriais e DOI */}
+          {/* Datas Editoriais, DOI e Métricas (visíveis apenas após 50 acessos e 50 downloads) */}
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-3 border-t border-slate-100 text-[11px] text-slate-500">
             {article.received_at && (
               <span className="inline-flex items-center gap-1">
@@ -263,6 +267,18 @@ export default async function ArtigoDetailPage({ params }: { params: { slug: str
               >
                 DOI: {article.doi} <ExternalLink className="w-3 h-3" />
               </a>
+            )}
+            {showPublicMetrics && (
+              <>
+                <span className="inline-flex items-center gap-1 text-slate-600">
+                  <Eye className="w-3.5 h-3.5 text-indigo-600" />
+                  <strong>{viewsCount}</strong> visualizações
+                </span>
+                <span className="inline-flex items-center gap-1 text-slate-600">
+                  <Download className="w-3.5 h-3.5 text-emerald-600" />
+                  <strong>{downloadsCount}</strong> downloads
+                </span>
+              </>
             )}
           </div>
 
