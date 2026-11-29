@@ -42,13 +42,64 @@ export function formatAuthorAbnt(fullName: string): string {
   return `${last.toUpperCase()}, ${rest}`
 }
 
+function toAbntSentenceCase(raw: string): string {
+  const clean = (raw || '').trim().replace(/\s+/g, ' ').replace(/\.$/, '')
+  if (!clean) return ''
+
+  // Se já tiver letras minúsculas, preserva a grafia original garantindo apenas a 1ª maiúscula
+  const hasLowercase = /[a-záéíóúâêôãõçàü]/u.test(clean)
+  if (hasLowercase) {
+    return clean.charAt(0).toUpperCase() + clean.slice(1)
+  }
+
+  // Se estiver todo em CAIXA ALTA, converte para o padrão ABNT (1ª maiúscula, resto minúsculo)
+  let lowered = clean.toLowerCase()
+  lowered = lowered.charAt(0).toUpperCase() + lowered.slice(1)
+
+  const properTerms: Record<string, string> = {
+    freud: 'Freud',
+    lacan: 'Lacan',
+    winnicott: 'Winnicott',
+    ferenczi: 'Ferenczi',
+    klein: 'Klein',
+    bion: 'Bion',
+    dolto: 'Dolto',
+    jung: 'Jung',
+    clarice: 'Clarice',
+    lispector: 'Lispector',
+    nietzsche: 'Nietzsche',
+    brasil: 'Brasil',
+    sus: 'SUS',
+    caps: 'CAPS',
+    capes: 'CAPES',
+    cnpq: 'CNPq',
+    asp: 'ASP',
+    abnt: 'ABNT',
+  }
+
+  Object.entries(properTerms).forEach(([key, replacement]) => {
+    const regex = new RegExp(`(^|[^a-zà-ÿ])(${key})(?=[^a-zà-ÿ]|$)`, 'gi')
+    lowered = lowered.replace(regex, (_, prefix) => `${prefix}${replacement}`)
+  })
+
+  return lowered
+}
+
 function getAbntCurrentDate(): string {
   const meses = ['jan.', 'fev.', 'mar.', 'abr.', 'maio', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.']
-  const now = new Date()
-  const dia = now.getDate()
-  const mes = meses[now.getMonth()]
-  const ano = now.getFullYear()
+  const brNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }))
+  const dia = brNow.getDate()
+  const mes = meses[brNow.getMonth()]
+  const ano = brNow.getFullYear()
   return `${dia} ${mes} ${ano}`
+}
+
+function escapeHtml(str: string): string {
+  return (str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
 }
 
 export function formatAbntCitation(article: any, issue: any): { plain: string; html: string } {
@@ -74,9 +125,10 @@ export function formatAbntCitation(article: any, issue: any): { plain: string; h
         ? `, p. ${article.page_start}`
         : ''
   const year = issue?.year || new Date(article?.published_at || Date.now()).getFullYear()
-  
-  const cleanTitle = (article?.title || '').trim().replace(/\.$/, '')
-  const linkUrl = `${SITE_URL}/artigos/${article?.slug}`
+
+  const titleAbnt = toAbntSentenceCase(article?.title || '')
+  const cleanSiteUrl = SITE_URL.replace(/\/+$/, '')
+  const linkUrl = `${cleanSiteUrl}/artigos/${article?.slug}`
 
   let locatorPart = ''
   if (article?.doi) {
@@ -87,9 +139,8 @@ export function formatAbntCitation(article: any, issue: any): { plain: string; h
     locatorPart = ` Disponível em: ${linkUrl}. Acesso em: ${accessDate}.`
   }
 
-  // Padrão ABNT NBR 6023 atualizado
-  const plain = `${authorsStr}. ${cleanTitle}. ${JOURNAL_INFO.name}, Caruaru${vol}${num}${pages}, ${year}.${locatorPart}`
-  const html = `${authorsStr}. ${cleanTitle}. <strong>${JOURNAL_INFO.name}</strong>, Caruaru${vol}${num}${pages}, ${year}.${locatorPart}`
+  const plain = `${authorsStr}. ${titleAbnt}. ${JOURNAL_INFO.name}, Caruaru${vol}${num}${pages}, ${year}.${locatorPart}`
+  const html = `${escapeHtml(authorsStr)}. ${escapeHtml(titleAbnt)}. <strong>${escapeHtml(JOURNAL_INFO.name)}</strong>, Caruaru${escapeHtml(vol)}${escapeHtml(num)}${escapeHtml(pages)}, ${year}.${escapeHtml(locatorPart)}`
 
   return { plain, html }
 }
