@@ -3,11 +3,23 @@
 import React, { useState } from 'react'
 import { Copy, Check } from 'lucide-react'
 
-export default function CopyCitationButton({ text }: { text: string }) {
+export default function CopyCitationButton({ text }: { text: { plain: string; html: string } | string }) {
   const [copied, setCopied] = useState(false)
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(text)
+  const plainText = typeof text === 'string' ? text : text.plain
+  const htmlText = typeof text === 'string' ? text : text.html
+
+  const handleCopy = async () => {
+    try {
+      const clipboardItem = new ClipboardItem({
+        'text/plain': new Blob([plainText], { type: 'text/plain' }),
+        'text/html': new Blob([htmlText], { type: 'text/html' }),
+      })
+      await navigator.clipboard.write([clipboardItem])
+    } catch {
+      await navigator.clipboard.writeText(plainText)
+    }
+
     setCopied(true)
     setTimeout(() => setCopied(false), 2500)
   }
@@ -21,7 +33,7 @@ export default function CopyCitationButton({ text }: { text: string }) {
       {copied ? (
         <>
           <Check className="w-3.5 h-3.5 text-emerald-600" />
-          <span className="text-emerald-700">Citação Copiada!</span>
+          <span className="text-emerald-700">Citação Copiada (Formato ABNT)!</span>
         </>
       ) : (
         <>
