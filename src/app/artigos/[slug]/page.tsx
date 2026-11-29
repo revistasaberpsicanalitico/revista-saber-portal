@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const cleanSiteUrl = SITE_URL.replace(/\/+$/, '')
   const pageUrl = `${cleanSiteUrl}/artigos/${article.slug}`
   const pubDate = formatScholarDate(article.published_at || issue?.published_at)
-  
+
   const articleOgImage = `${cleanSiteUrl}/api/og?title=${encodeURIComponent(article.title)}&section=${encodeURIComponent(article.section || 'Artigos Científicos')}`
   const description = (article.abstract || '').slice(0, 200)
   const publishedIso = article.published_at || issue?.published_at || undefined
@@ -330,9 +330,10 @@ export default async function ArtigoDetailPage({ params }: { params: { slug: str
             </h2>
             <CopyCitationButton text={abntCitation} />
           </div>
-          <p className="text-xs text-slate-700 bg-white p-4 rounded-xl border border-slate-200 leading-relaxed font-serif">
-            {abntCitation}
-          </p>
+          <p
+            className="text-xs text-slate-700 bg-white p-4 rounded-xl border border-slate-200 leading-relaxed font-serif"
+            dangerouslySetInnerHTML={{ __html: abntCitation.html }}
+          />
           <div className="flex items-center gap-2 text-[11px] text-slate-600">
             <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
             <span>
