@@ -70,7 +70,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
             <img
               src="/logo-revista.png"
               alt={JOURNAL_INFO.name}
-              className="h-20 sm:h-24 md:h-28 w-auto object-contain -my-3 transition-transform group-hover:scale-[1.02]"
+              className="h-16 sm:h-20 md:h-24 w-auto object-contain -my-2 transition-transform group-hover:scale-[1.02]"
               onError={(e) => {
                 e.currentTarget.style.display = 'none'
               }}
