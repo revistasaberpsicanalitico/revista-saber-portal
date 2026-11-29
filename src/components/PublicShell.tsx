@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Menu, X, Upload, UserCheck, ShieldCheck, Search } from 'lucide-react'
+import { Menu, X, Upload, UserCheck, ShieldCheck, Search, ExternalLink } from 'lucide-react'
 import { JOURNAL_INFO } from '@/lib/siteConfig'
 
 export default function PublicShell({ children }: { children: React.ReactNode }) {
@@ -14,7 +14,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
     { href: '/', label: 'Início' },
     { href: '/edicao-atual', label: 'Edição Atual' },
     { href: '/edicoes', label: 'Edições Anteriores' },
-    { href: '/indexadores', label: 'Indexação e Bases' },
+    { href: '/indexadores', label: 'Indexadores' },
     { href: '/sobre', label: 'Sobre' },
     { href: '/normas', label: 'Normas' },
     { href: '/politicas', label: 'Políticas' },
@@ -181,6 +181,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
       {/* Rodapé Institucional */}
       <footer className="bg-slate-900 text-slate-300 border-t border-slate-800 mt-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid md:grid-cols-3 gap-8 text-xs">
+          {/* Coluna 1: Entidade Mantenedora (ASP) */}
           <div className="space-y-3">
             <div className="flex items-center gap-3 bg-white/95 p-2.5 rounded-xl w-fit">
               <img
@@ -192,13 +193,34 @@ export default function PublicShell({ children }: { children: React.ReactNode })
                 }}
               />
             </div>
-            <div>
+            <div className="space-y-1">
               <p className="font-bold text-white text-sm">{JOURNAL_INFO.maintainer}</p>
-              <p className="text-slate-400 mt-0.5">CNPJ: {JOURNAL_INFO.cnpj}</p>
-              <p className="text-slate-400 mt-1 leading-relaxed">{JOURNAL_INFO.address}</p>
+              <p className="text-slate-400">Entidade Mantenedora • CNPJ: {JOURNAL_INFO.cnpj}</p>
+              <p className="text-slate-400 leading-relaxed">{JOURNAL_INFO.address}</p>
+              
+              <div className="pt-2 border-t border-slate-800/80 space-y-1 text-[11px] text-slate-400">
+                <p>
+                  Site da mantenedora:{' '}
+                  <a
+                    href={JOURNAL_INFO.maintainerSite}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-indigo-300 hover:underline inline-flex items-center gap-0.5"
+                  >
+                    www.asppsicanalise.com.br <ExternalLink className="w-2.5 h-2.5" />
+                  </a>
+                </p>
+                <p>
+                  E-mail institucional:{' '}
+                  <a href="mailto:asppsicanalise@gmail.com" className="text-slate-300 hover:text-white">
+                    asppsicanalise@gmail.com
+                  </a>
+                </p>
+              </div>
             </div>
           </div>
 
+          {/* Coluna 2: Navegação Rápida */}
           <div className="space-y-2.5">
             <h4 className="font-bold text-white uppercase tracking-wider text-[11px]">
               Navegação Rápida
@@ -216,31 +238,26 @@ export default function PublicShell({ children }: { children: React.ReactNode })
             </ul>
           </div>
 
+          {/* Coluna 3: Revista & Contato Editorial */}
           <div className="space-y-3">
             <h4 className="font-bold text-white uppercase tracking-wider text-[11px]">
-              Acesso Aberto & Contato
+              Revista & Contato Editorial
             </h4>
-            <p className="text-slate-300 leading-relaxed">
-              Site da revista:{' '}
-              <a href="https://revistasaberpsicanalitico.com.br" className="text-amber-300 hover:underline font-semibold">
-                revistasaberpsicanalitico.com.br
-              </a>
-              <br />
-              E-mail editorial:{' '}
-              <a href={`mailto:${JOURNAL_INFO.email}`} className="text-amber-300 hover:underline font-semibold">
-                {JOURNAL_INFO.email}
-              </a>
-              <br />
-              Site mantenedora:{' '}
-              <a
-                href={JOURNAL_INFO.maintainerSite}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-indigo-300 hover:underline"
-              >
-                www.asppsicanalise.com.br
-              </a>
-            </p>
+            <div className="text-slate-300 leading-relaxed space-y-1">
+              <p>
+                Site oficial da revista:{' '}
+                <a href="https://revistasaberpsicanalitico.com.br" className="text-amber-300 hover:underline font-semibold">
+                  revistasaberpsicanalitico.com.br
+                </a>
+              </p>
+              <p>
+                E-mail editorial da redação:{' '}
+                <a href={`mailto:${JOURNAL_INFO.email}`} className="text-amber-300 hover:underline font-semibold">
+                  {JOURNAL_INFO.email}
+                </a>
+              </p>
+            </div>
+
             <div className="p-3 rounded-xl bg-slate-800/80 border border-slate-700 space-y-1">
               <p className="font-semibold text-emerald-300 flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4" /> Acesso Aberto Imediato
