@@ -2,10 +2,11 @@
 
 import React, { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
+import { SITE_URL } from '@/lib/siteConfig'
 import { slugify, getPublicFileUrl, PublicAuthor, SECTION_ORDER } from '@/lib/journalPublic'
 import {
   Globe, Plus, Edit3, Trash2, Upload, ExternalLink, CheckCircle2,
-  BookOpen, FileText, ChevronDown, ChevronUp, X, Sparkles, Download, Eye
+  BookOpen, FileText, ChevronDown, ChevronUp, X, Sparkles, Download, Eye, FileSpreadsheet
 } from 'lucide-react'
 
 interface VitrinePublicacaoManagerProps {
@@ -136,6 +137,85 @@ export default function VitrinePublicacaoManager({
       .upload(safeName, file, { upsert: true })
     if (error) throw error
     return safeName
+  }
+
+  const handleExportSumariosCsv = (mode: 'issue' | 'all') => {
+    const cleanSiteUrl = SITE_URL.replace(/\/+$/, '')
+
+    let targetList = pubArticles.filter((a) => a.is_published)
+    if (mode === 'issue') {
+      targetList = targetList.filter((a) => a.issue_id === selectedIssueId)
+    } else {
+      targetList = [...targetList].sort((a, b) => {
+        const issA = issues.find((i) => i.id === a.issue_id)
+        const issB = issues.find((i) => i.id === b.issue_id)
+        const yearDiff = (issA?.year || 0) - (issB?.year || 0)
+        if (yearDiff !== 0) return yearDiff
+        const volDiff = (issA?.volume || 0) - (issB?.volume || 0)
+        if (volDiff !== 0) return volDiff
+        const numDiff = (issA?.issue_number || 0) - (issB?.issue_number || 0)
+        if (numDiff !== 0) return numDiff
+        return (a.display_order || 1) - (b.display_order || 1)
+      })
+    }
+
+    if (targetList.length === 0) {
+      return alert('Nenhum artigo publicado encontrado para exportar.')
+    }
+
+    const csvCell = (val: string) => {
+      const cleaned = (val || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').replace(/"/g, '""').trim()
+      return `"${cleaned}"`
+    }
+
+    const header = 'titulo;autores;orcids;abstract;doi;volume;numero;paginas;ano;url_externa'
+
+    const rows = targetList.map((art) => {
+      const iss = issues.find((i) => i.id === art.issue_id)
+      const authors: PublicAuthor[] = Array.isArray(art.authors_json) ? art.authors_json : []
+      const authorsStr = authors.map((a) => (a.name || '').trim()).filter(Boolean).join('; ')
+
+      const hasAnyOrcid = authors.some((a) => Boolean((a.orcid || '').trim()))
+      const orcidsStr = hasAnyOrcid
+        ? authors
+            .map((a) => (a.orcid || '').replace(/^https?:\/\/orcid\.org\//, '').trim())
+            .join('; ')
+        : ''
+
+      const doiStr = art.doi ? art.doi.replace(/^https?:\/\/doi\.org\//, '').trim() : ''
+      const volume = iss?.volume || 1
+      const numero = iss?.issue_number || 1
+      const paginas =
+        art.page_start && art.page_end
+          ? `${art.page_start}-${art.page_end}`
+          : art.page_start || ''
+      const ano = iss?.year || new Date(art.published_at || Date.now()).getFullYear()
+      const urlExterna = `${cleanSiteUrl}/artigos/${art.slug}`
+
+      return [
+        csvCell(art.title || ''),
+        csvCell(authorsStr),
+        csvCell(orcidsStr),
+        csvCell(art.abstract || ''),
+        doiStr,
+        volume,
+        numero,
+        paginas,
+        ano,
+        urlExterna,
+      ].join(';')
+    })
+
+    const csvContent = '\uFEFF' + [header, ...rows].join('\n')
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(blob)
+    const suffix =
+      mode === 'issue' && selectedIssueObj
+        ? `v${selectedIssueObj.volume}_n${selectedIssueObj.issue_number}_${selectedIssueObj.year}`
+        : `todas_edicoes_${new Date().toISOString().split('T')[0]}`
+    link.download = `sumarios_artigos_${suffix}.csv`
+    link.click()
   }
 
   const openNewIssueForm = () => {
@@ -475,13 +555,25 @@ export default function VitrinePublicacaoManager({
                   Suba a capa e o PDF completo do fascículo, ou clique em uma edição para gerenciar seus artigos individuais.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={openNewIssueForm}
-                className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg inline-flex items-center gap-1.5 shadow-sm"
-              >
-                <Plus className="w-3.5 h-3.5" /> Nova Edição / Fascículo
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {pubArticles.some((a) => a.is_published) && (
+                  <button
+                    type="button"
+                    onClick={() => handleExportSumariosCsv('all')}
+                    className="px-3 py-2 bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 text-xs font-bold rounded-lg inline-flex items-center gap-1.5 shadow-sm"
+                    title="Exporta todos os artigos de todas as edições no formato do Sumários.org"
+                  >
+                    <FileSpreadsheet className="w-3.5 h-3.5 text-sky-700" /> CSV Sumários (Todos)
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={openNewIssueForm}
+                  className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg inline-flex items-center gap-1.5 shadow-sm"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Nova Edição / Fascículo
+                </button>
+              </div>
             </div>
 
             {loadingData ? (
@@ -596,13 +688,25 @@ export default function VitrinePublicacaoManager({
                     Estatísticas internas de acesso e downloads dos artigos publicados.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={openNewArtForm}
-                  className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg inline-flex items-center gap-1.5 shadow-sm"
-                >
-                  <Plus className="w-3.5 h-3.5" /> Publicar Artigo nesta Edição
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {articlesOfSelectedIssue.some((a) => a.is_published) && (
+                    <button
+                      type="button"
+                      onClick={() => handleExportSumariosCsv('issue')}
+                      className="px-3 py-2 bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 text-xs font-bold rounded-lg inline-flex items-center gap-1.5 shadow-sm"
+                      title="Exporta apenas os artigos desta edição no formato do Sumários.org"
+                    >
+                      <FileSpreadsheet className="w-3.5 h-3.5 text-sky-700" /> CSV Sumários (Esta Edição)
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={openNewArtForm}
+                    className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg inline-flex items-center gap-1.5 shadow-sm"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Publicar Artigo nesta Edição
+                  </button>
+                </div>
               </div>
 
               {articlesOfSelectedIssue.length === 0 ? (
