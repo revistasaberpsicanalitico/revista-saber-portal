@@ -29,6 +29,14 @@ const INDEXERS_LIST: IndexerItem[] = [
     badgeText: 'Ativo / Indexado',
   },
   {
+    name: 'Sumários.org (Sumários de Revistas Brasileiras)',
+    category: 'Indexador Nacional de Periódicos',
+    status: 'indexed',
+    description: 'Base bibliográfica brasileira mantida pela FUNPEC-RP que indexa e difunde ativamente o acervo de revistas científicas nacionais.',
+    url: 'https://sumarios.org',
+    badgeText: 'Ativo / Indexado',
+  },
+  {
     name: 'Miguilim (Diretório das Revistas Científicas do IBICT)',
     category: 'Diretório Nacional Oficial',
     status: 'submitted',
@@ -61,14 +69,6 @@ const INDEXERS_LIST: IndexerItem[] = [
     badgeText: 'Ficha Enviada / Solicitado',
   },
   {
-    name: 'Sumários.org (Sumários de Revistas Brasileiras)',
-    category: 'Indexador Nacional de Periódicos',
-    status: 'submitted',
-    description: 'Base bibliográfica brasileira que indexa e difunde o sumário de revistas científicas nacionais.',
-    url: 'https://sumarios.org',
-    badgeText: 'Vinculação Solicitada',
-  },
-  {
     name: 'BASE (Bielefeld Academic Search Engine)',
     category: 'Buscador Científico Europeu (Alemanha)',
     status: 'indexed',
@@ -79,10 +79,10 @@ const INDEXERS_LIST: IndexerItem[] = [
   {
     name: 'OpenAlex',
     category: 'Base de Dados Científica Global Aberta',
-    status: 'submitted',
-    description: 'Catálogo global aberto de ciência que mapeia trabalhos, autores e instituições integrando metadados via OAI-PMH.',
+    status: 'upcoming',
+    description: 'Catálogo global de ciência aberta. Interface OAI-PMH auditada e aprovada pela equipe técnica do OpenAlex, com colheita automatizada prevista mediante expansão do histórico de fascículos ou integração de DOI.',
     url: 'https://openalex.org',
-    badgeText: 'Protocolo Registrado (#28660)',
+    badgeText: 'Feed OAI Validado (Aguardando Histórico)',
   },
   {
     name: 'LivRe! (CNEN)',
@@ -141,7 +141,7 @@ export default function IndexadoresPage() {
               Interoperabilidade OAI-PMH Ativa
             </h2>
             <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">
-              O portal da revista opera com protocolo padrão internacional <strong>OAI-PMH 2.0 (Dublin Core)</strong> em <code>{JOURNAL_INFO.maintainerSite ? 'https://revistasaberpsicanalitico.com.br/api/oai' : ''}</code>, permitindo que diretórios científicos colham automaticamente nossos metadados sem intervenção manual.
+              O portal da revista opera com protocolo padrão internacional <strong>OAI-PMH 2.0 (Dublin Core)</strong> em <code>https://revistasaberpsicanalitico.com.br/api/oai</code>, permitindo que diretórios científicos colham automaticamente nossos metadados sem intervenção manual.
             </p>
           </div>
           <Link
