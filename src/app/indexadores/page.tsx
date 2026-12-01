@@ -55,6 +55,7 @@ const INDEXERS_LIST: IndexerItem[] = [
     description: 'Um dos maiores motores de busca do mundo para literatura acadêmica em acesso aberto, mantido pela Universidade de Bielefeld via OAI-PMH.',
     url: 'https://www.base-search.net',
     badgeText: 'OAI-PMH Validado e Submetido',
+    logoUrl: 'base_logo.png',
   },
   {
     name: 'Miguilim (Diretório das Revistas Científicas do IBICT)',
