@@ -28,6 +28,7 @@ const INDEXERS_LIST: IndexerItem[] = [
     description: 'Indexação automática de artigos, resumos e contagem de citações acadêmicas globais por meio de meta-tags estruturadas.',
     url: 'https://scholar.google.com',
     badgeText: 'Ativo / Indexado',
+    logoUrl: 'googlescholar_logo.png',
   },
   {
     name: 'Sumários.org (Sumários de Revistas Brasileiras)',
