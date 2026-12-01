@@ -36,6 +36,7 @@ const INDEXERS_LIST: IndexerItem[] = [
     description: 'Base bibliográfica brasileira mantida pela FUNPEC-RP que indexa e difunde ativamente o acervo de revistas científicas nacionais.',
     url: 'https://sumarios.org/revista/revista-saber-psicanalitico',
     badgeText: 'Ativo / Indexado',
+   logoUrl: 'logo-sumarios.jfif',
   },
   {
     name: 'LivRe! (CNEN / CIN)',
