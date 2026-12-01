@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ShieldCheck, ExternalLink, Award, CheckCircle2, Clock, Globe } from 'lucide-react'
+import { ExternalLink, Award, CheckCircle2, Clock } from 'lucide-react'
 import PublicShell from '@/components/PublicShell'
 import { JOURNAL_INFO } from '@/lib/siteConfig'
 
@@ -17,6 +17,7 @@ interface IndexerItem {
   description: string
   url?: string
   badgeText: string
+  logoUrl?: string
 }
 
 const INDEXERS_LIST: IndexerItem[] = [
@@ -33,8 +34,25 @@ const INDEXERS_LIST: IndexerItem[] = [
     category: 'Indexador Nacional de Periódicos',
     status: 'indexed',
     description: 'Base bibliográfica brasileira mantida pela FUNPEC-RP que indexa e difunde ativamente o acervo de revistas científicas nacionais.',
-    url: 'https://sumarios.org',
+    url: 'https://sumarios.org/revista/revista-saber-psicanalitico',
     badgeText: 'Ativo / Indexado',
+  },
+  {
+    name: 'LivRe! (CNEN / CIN)',
+    category: 'Portal de Periódicos de Livre Acesso',
+    status: 'indexed',
+    description: 'Portal mantido pelo Centro de Informações Nucleares (CIN/CNEN) que cataloga e facilita o acesso a periódicos científicos de livre acesso.',
+    url: 'https://livre.cnen.gov.br/Inicial.asp',
+    badgeText: 'Ativo / Indexado',
+    logoUrl: '', // Quando subir a logo do LivRe na pasta public/ (ex: logo-livre.png), preencha '/logo-livre.png'
+  },
+  {
+    name: 'BASE (Bielefeld Academic Search Engine)',
+    category: 'Buscador Científico Europeu (Alemanha)',
+    status: 'indexed',
+    description: 'Um dos maiores motores de busca do mundo para literatura acadêmica em acesso aberto, mantido pela Universidade de Bielefeld via OAI-PMH.',
+    url: 'https://www.base-search.net',
+    badgeText: 'OAI-PMH Validado e Submetido',
   },
   {
     name: 'Miguilim (Diretório das Revistas Científicas do IBICT)',
@@ -42,14 +60,6 @@ const INDEXERS_LIST: IndexerItem[] = [
     status: 'submitted',
     description: 'Diretório oficial do Ministério da Ciência e Tecnologia (IBICT) que unifica e cadastra os periódicos científicos brasileiros.',
     url: 'https://miguilim.ibict.br',
-    badgeText: 'Em Análise / Solicitado',
-  },
-  {
-    name: 'Oasisbr (IBICT / LA Referencia)',
-    category: 'Portal Nacional de Acesso Aberto',
-    status: 'submitted',
-    description: 'Portal brasileiro de publicações científicas em acesso aberto que integra metadados à rede latino-americana.',
-    url: 'https://oasisbr.ibict.br',
     badgeText: 'Em Análise / Solicitado',
   },
   {
@@ -69,30 +79,6 @@ const INDEXERS_LIST: IndexerItem[] = [
     badgeText: 'Ficha Enviada / Solicitado',
   },
   {
-    name: 'BASE (Bielefeld Academic Search Engine)',
-    category: 'Buscador Científico Europeu (Alemanha)',
-    status: 'indexed',
-    description: 'Um dos maiores motores de busca do mundo para literatura acadêmica em acesso aberto, mantido pela Universidade de Bielefeld via OAI-PMH.',
-    url: 'https://www.base-search.net',
-    badgeText: 'OAI-PMH Validado e Submetido',
-  },
-  {
-    name: 'OpenAlex',
-    category: 'Base de Dados Científica Global Aberta',
-    status: 'upcoming',
-    description: 'Catálogo global de ciência aberta. Interface OAI-PMH auditada e aprovada pela equipe técnica do OpenAlex, com colheita automatizada prevista mediante expansão do histórico de fascículos ou integração de DOI.',
-    url: 'https://openalex.org',
-    badgeText: 'Feed OAI Validado (Aguardando Histórico)',
-  },
-  {
-    name: 'LivRe! (CNEN)',
-    category: 'Portal de Periódicos de Livre Acesso',
-    status: 'submitted',
-    description: 'Diretório tradicional brasileiro voltado à facilitação do acesso a periódicos científicos de livre acesso.',
-    url: 'https://livre.cnen.gov.br',
-    badgeText: 'Solicitado',
-  },
-  {
     name: 'Scilit',
     category: 'Agregador Científico Mundial',
     status: 'submitted',
@@ -107,6 +93,22 @@ const INDEXERS_LIST: IndexerItem[] = [
     description: 'Rede alemã de bibliotecas universitárias que cataloga periódicos científicos de acesso aberto para universidades da Europa Central.',
     url: 'https://ezb.ur.de',
     badgeText: 'Solicitado',
+  },
+  {
+    name: 'OpenAlex',
+    category: 'Base de Dados Científica Global Aberta',
+    status: 'upcoming',
+    description: 'Catálogo global de ciência aberta. Interface OAI-PMH auditada e aprovada pela equipe técnica do OpenAlex, com colheita automatizada prevista mediante expansão do histórico de fascículos ou integração de DOI.',
+    url: 'https://openalex.org',
+    badgeText: 'Feed OAI Validado (Aguardando Histórico)',
+  },
+  {
+    name: 'Oasisbr (IBICT / LA Referencia)',
+    category: 'Portal Nacional de Acesso Aberto',
+    status: 'upcoming',
+    description: 'Portal brasileiro de publicações científicas em acesso aberto do IBICT. Requisitos técnicos aprovados; integração prevista após conclusão do Miguilim e aprovação no DOAJ.',
+    url: 'https://oasisbr.ibict.br',
+    badgeText: 'Aguardando Miguilim + DOAJ',
   },
   {
     name: 'DOAJ (Directory of Open Access Journals)',
@@ -184,7 +186,17 @@ export default function IndexadoresPage() {
                     </span>
                   </div>
 
-                  <h3 className="text-base font-serif font-bold text-slate-900">{item.name}</h3>
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-base font-serif font-bold text-slate-900">{item.name}</h3>
+                    {item.logoUrl && (
+                      <img
+                        src={item.logoUrl}
+                        alt={item.name}
+                        className="h-8 w-auto object-contain flex-shrink-0"
+                      />
+                    )}
+                  </div>
+
                   <p className="text-xs text-slate-600 leading-relaxed text-justify">{item.description}</p>
                 </div>
 
