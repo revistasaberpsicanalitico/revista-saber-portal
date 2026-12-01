@@ -44,7 +44,7 @@ const INDEXERS_LIST: IndexerItem[] = [
     description: 'Portal mantido pelo Centro de Informações Nucleares (CIN/CNEN) que cataloga e facilita o acesso a periódicos científicos de livre acesso.',
     url: 'https://livre.cnen.gov.br/Inicial.asp',
     badgeText: 'Ativo / Indexado',
-    logoUrl: '', // Quando subir a logo do LivRe na pasta public/ (ex: logo-livre.png), preencha '/logo-livre.png'
+    logoUrl: 'logo-livre.png',
   },
   {
     name: 'BASE (Bielefeld Academic Search Engine)',
