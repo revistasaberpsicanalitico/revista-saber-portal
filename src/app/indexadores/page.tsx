@@ -92,10 +92,11 @@ const INDEXERS_LIST: IndexerItem[] = [
   {
     name: 'EZB (Elektronische Zeitschriftenbibliothek)',
     category: 'Biblioteca Eletrônica de Periódicos (Alemanha)',
-    status: 'submitted',
+    status: 'indexed',
     description: 'Rede alemã de bibliotecas universitárias que cataloga periódicos científicos de acesso aberto para universidades da Europa Central.',
-    url: 'https://ezb.ur.de',
-    badgeText: 'Solicitado',
+    url: 'https://ezb.ur.de/detail.phtml?jour_id=658543&lang=en'
+    badgeText: 'Ativo / Indexado',
+    logoUrl: 'logo-ezb.png',
   },
   {
     name: 'OpenAlex',
