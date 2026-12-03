@@ -94,9 +94,9 @@ const INDEXERS_LIST: IndexerItem[] = [
     category: 'Biblioteca Eletrônica de Periódicos (Alemanha)',
     status: 'indexed',
     description: 'Rede alemã de bibliotecas universitárias que cataloga periódicos científicos de acesso aberto para universidades da Europa Central.',
-    url: 'https://ezb.ur.de/detail.phtml?jour_id=658543&lang=en'
+    url: 'https://ezb.ur.de/detail.phtml?jour_id=658543&lang=en',
     badgeText: 'Ativo / Indexado',
-    logoUrl: 'logo-ezb.png',
+    logoUrl: '/logo-ezb.png',
   },
   {
     name: 'OpenAlex',
