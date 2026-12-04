@@ -290,7 +290,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
                 className="text-slate-400 hover:text-emerald-400 transition inline-flex items-center gap-1 font-medium"
                 title="Contato profissional via WhatsApp"
               >
-                <span>José Aniervson</span>
+                <span>Aniervson Santos</span>
                 <MessageCircle className="w-3.5 h-3.5 text-emerald-500 inline-block" />
               </a>
             </span>
