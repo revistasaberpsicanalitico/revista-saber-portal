@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Menu, X, Upload, UserCheck, ShieldCheck, Search, ExternalLink } from 'lucide-react'
+import { Menu, X, Upload, UserCheck, ShieldCheck, Search, ExternalLink, MessageCircle } from 'lucide-react'
 import { JOURNAL_INFO } from '@/lib/siteConfig'
 
 export default function PublicShell({ children }: { children: React.ReactNode }) {
@@ -276,8 +276,25 @@ export default function PublicShell({ children }: { children: React.ReactNode })
             </div>
           </div>
         </div>
-        <div className="border-t border-slate-800 py-4 px-4 text-center text-[11px] text-slate-500">
-          © {new Date().getFullYear()} {JOURNAL_INFO.name} (ISSN {JOURNAL_INFO.issn}) • {JOURNAL_INFO.maintainer}
+
+        {/* Linha Inferior com Direitos Autorais e Crédito de Desenvolvimento */}
+        <div className="border-t border-slate-800 py-4 px-4 text-[11px] text-slate-500">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+            <span>© {new Date().getFullYear()} {JOURNAL_INFO.name} (ISSN {JOURNAL_INFO.issn}) • {JOURNAL_INFO.maintainer}</span>
+            <span className="inline-flex items-center gap-1.5">
+              Projeto e Desenvolvimento:{' '}
+              <a
+                href="https://wa.me/5581994471496?text=Olá,%20conheci%20o%20portal%20da%20Revista%20Saber%20Psicanalítico%20e%20gostaria%20de%20conversar%20sobre%20o%20desenvolvimento%20de%20um%20projeto."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-slate-400 hover:text-emerald-400 transition inline-flex items-center gap-1 font-medium"
+                title="Contato profissional via WhatsApp"
+              >
+                <span>José Aniervson</span>
+                <MessageCircle className="w-3.5 h-3.5 text-emerald-500 inline-block" />
+              </a>
+            </span>
+          </div>
         </div>
       </footer>
     </div>
