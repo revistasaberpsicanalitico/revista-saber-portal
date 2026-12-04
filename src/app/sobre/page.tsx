@@ -182,10 +182,11 @@ export default function SobrePage() {
               </div>
 
               <div className="pt-2 border-t border-slate-100 space-y-1.5 text-slate-700">
-                <p><strong>Editor-chefe:</strong> Dr. Edson Leandro de Almeida</p>
-                <p><strong>Editor-adjunto:</strong> Me. José Aniervson Souza dos Santos</p>
-                <p><strong>Projeto gráfico e diagramação:</strong> {EXPEDIENTE_CONTENT.graphicDesign}</p>
-              </div>
+  <p><strong>Editor-chefe:</strong> Dr. Edson Leandro de Almeida</p>
+  <p><strong>Editor-adjunto:</strong> Me. José Aniervson Souza dos Santos</p>
+  <p><strong>Projeto gráfico e diagramação:</strong> {EXPEDIENTE_CONTENT.graphicDesign}</p>
+  <p><strong>Concepção e desenvolvimento do portal:</strong> José Aniervson Souza dos Santos</p>
+</div>
             </div>
           </div>
         </section>
